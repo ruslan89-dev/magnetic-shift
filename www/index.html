@@ -4,17 +4,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Магнитный сдвиг</title>
+<script>
+  window.ysdk = null;
+  (function() {
+    if (location.protocol.startsWith('http')) {
+      const s = document.createElement('script');
+      s.src = '/sdk.js';
+      s.onload = () => {
+        if (window.YaGames) {
+          YaGames.init().then(ysdk => {
+            window.ysdk = ysdk;
+            if (ysdk.features && ysdk.features.LoadingAPI) ysdk.features.LoadingAPI.ready();
+          }).catch(() => {});
+        }
+      };
+      document.head.appendChild(s);
+    }
+  })();
+</script>
 <style>
-  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
-  body {
-    margin: 0; height: 100vh; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 15%, #1e1b4b, #090d16 75%);
-    color: #f8fafc; font-family: 'Segoe UI', Roboto, sans-serif; overflow: hidden;
-  }
-  .top-bar { display: flex; justify-content: space-between; align-items: center; width: 336px; margin-bottom: 10px; font-size: 13px; font-weight: 700; letter-spacing: 1px; color: #a5b4fc; }
-  .record-badge { background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(168,85,247,0.25)); border: 1px solid rgba(165,180,252,0.35); padding: 5px 14px; border-radius: 20px; color: #e0e7ff; box-shadow: 0 4px 12px rgba(99,102,241,0.2); }
-  .header { display: flex; flex-direction: column; width: 336px; margin-bottom: 16px; background: rgba(30, 27, 75, 0.65); backdrop-filter: blur(10px); padding: 12px 16px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 15%, #1e1b4b, #090d16 75%); color: #f8fafc; font-family: 'Segoe UI', Roboto, sans-serif; overflow: hidden; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; width: 336px; margin-bottom: 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.8px; color: #a5b4fc; }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn { background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(165,180,252,0.3); color: #e0e7ff; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 15px; padding: 0; }
+  .record-badge { background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(168,85,247,0.25)); border: 1px solid rgba(165,180,252,0.35); padding: 5px 12px; border-radius: 20px; color: #e0e7ff; box-shadow: 0 4px 12px rgba(99,102,241,0.2); }
+  .header { display: flex; flex-direction: column; width: 336px; margin-bottom: 14px; background: rgba(30, 27, 75, 0.65); backdrop-filter: blur(10px); padding: 12px 16px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
   .stats-row { display: flex; justify-content: space-between; align-items: center; }
   .stat { text-align: center; flex: 1; }
   .stat-label { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; }
@@ -25,9 +40,9 @@
   .board-wrap { position: relative; padding: 12px; border-radius: 26px; background: linear-gradient(160deg, #1e293b, #0f172a); border: 2px solid rgba(148, 163, 184, 0.25); box-shadow: 0 20px 45px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.15); }
   .board { display: grid; grid-template-columns: repeat(5, 58px); gap: 6px; position: relative; }
   .cell { width: 58px; height: 58px; background: radial-gradient(circle, #131c31, #090e1a); border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 4px 8px rgba(0,0,0,0.85), 0 1px 0 rgba(255,255,255,0.05); }
-  .orb { width: 46px; height: 46px; border-radius: 50%; position: relative; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s; display: flex; align-items: center; justify-content: center; font-weight: bold; }
-  .orb::after { content: ''; position: absolute; top: 6px; left: 9px; width: 16px; height: 9px; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0)); transform: rotate(-28deg); pointer-events: none; }
-  .orb.pop { transform: scale(1.35); opacity: 0; }
+  .orb { width: 46px; height: 46px; border-radius: 50%; position: relative; transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s; display: flex; align-items: center; justify-content: center; font-weight: bold; pointer-events: none; }
+  .orb::after { content: ''; position: absolute; top: 6px; left: 9px; width: 16px; height: 9px; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0)); transform: rotate(-28deg); }
+  .orb.pop { transform: scale(1.4); opacity: 0; }
   .c0 { background: radial-gradient(circle at 35% 30%, #ff8fa3, #f43f5e 55%, #881337); box-shadow: 0 4px 12px rgba(244,63,94,0.45), inset -3px -4px 8px rgba(0,0,0,0.45); }
   .c1 { background: radial-gradient(circle at 35% 30%, #7dd3fc, #0284c7 55%, #0c4a6e); box-shadow: 0 4px 12px rgba(2,132,199,0.45), inset -3px -4px 8px rgba(0,0,0,0.45); }
   .c2 { background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 55%, #92400e); box-shadow: 0 4px 12px rgba(245,158,11,0.45), inset -3px -4px 8px rgba(0,0,0,0.45); }
@@ -39,19 +54,28 @@
   .beam-h { height: 10px; left: -6px; right: -6px; transform: translateY(-50%); }
   .beam-v { width: 10px; top: -6px; bottom: -6px; transform: translateX(-50%); }
   @keyframes flashBeam { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
-  .float-pts { position: absolute; color: #fde047; font-weight: 900; font-size: 20px; text-shadow: 0 2px 8px rgba(0,0,0,0.9); pointer-events: none; z-index: 20; animation: floatUp 0.8s ease-out forwards; }
-  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(0.8); } 100% { opacity: 0; transform: translateY(-45px) scale(1.2); } }
-  #msg { margin-top: 14px; height: 22px; color: #c7d2fe; font-size: 14px; font-weight: 500; text-align: center; }
-  .controls { display: flex; gap: 12px; margin-top: 12px; width: 336px; }
-  button { flex: 1; padding: 13px 10px; border: none; border-radius: 18px; font-weight: 800; font-size: 14px; cursor: pointer; transition: transform 0.1s; box-shadow: 0 6px 15px rgba(0,0,0,0.4); }
-  button:active { transform: scale(0.95); }
+  .spark { position: absolute; width: 7px; height: 7px; border-radius: 50%; pointer-events: none; z-index: 15; animation: flySpark 0.55s ease-out forwards; }
+  @keyframes flySpark { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); } }
+  .float-pts { position: absolute; color: #fde047; font-weight: 900; font-size: 20px; text-shadow: 0 2px 8px rgba(0,0,0,0.95); pointer-events: none; z-index: 20; animation: floatUp 0.85s ease-out forwards; white-space: nowrap; }
+  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(0.8); } 100% { opacity: 0; transform: translateY(-50px) scale(1.25); } }
+  #msg { margin-top: 12px; height: 22px; color: #c7d2fe; font-size: 14px; font-weight: 600; text-align: center; }
+  .controls { display: flex; gap: 12px; margin-top: 10px; width: 336px; }
+  .btn { flex: 1; padding: 13px 10px; border: none; border-radius: 18px; font-weight: 800; font-size: 14px; transition: transform 0.1s; box-shadow: 0 6px 15px rgba(0,0,0,0.4); }
+  .btn:active { transform: scale(0.95); }
   .btn-reset { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #fff; }
   .btn-shuffle { background: linear-gradient(135deg, #334155, #1e293b); color: #f8fafc; border: 1px solid rgba(255,255,255,0.15); }
   .btn-shuffle:disabled { opacity: 0.4; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(9, 13, 22, 0.82); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal-card { background: linear-gradient(160deg, #1e1b4b, #0f172a); border: 1.5px solid rgba(165, 180, 252, 0.35); border-radius: 26px; padding: 24px 20px; width: 100%; max-width: 310px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.85); animation: popIn 0.25s ease-out; }
+  @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-title { font-size: 22px; font-weight: 900; margin-bottom: 8px; color: #fff; }
+  .modal-sub { font-size: 14px; color: #cbd5e1; margin-bottom: 18px; line-height: 1.4; }
+  .modal-btns { display: flex; flex-direction: column; gap: 10px; }
+  .btn-bonus { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
 </style>
 </head>
-<body>
-  <div class="top-bar"><span>✨ МАГНИТНЫЙ СДВИГ</span><span class="record-badge">🏆 <span id="best">0</span></span></div>
+<body oncontextmenu="return false;">
+  <div class="top-bar"><span>✨ МАГНИТНЫЙ СДВИГ</span><div class="top-actions"><span class="record-badge">🏆 <span id="best">0</span></span><button class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊</button></div></div>
   <div class="header">
     <div class="stats-row">
       <div class="stat"><div class="stat-label">Уровень</div><div class="stat-val" id="lvl">1</div></div>
@@ -62,154 +86,99 @@
   </div>
   <div class="board-wrap"><div class="board" id="board"></div></div>
   <div id="msg">Свайпай ряды или столбцы пальцем!</div>
-  <div class="controls">
-    <button class="btn-shuffle" id="shuffleBtn" onclick="useShuffle()">🔀 Перемешать (1)</button>
-    <button class="btn-reset" onclick="resetGame()">🔄 Заново</button>
-  </div>
+  <div class="controls"><button class="btn btn-shuffle" id="shuffleBtn" onclick="useShuffle()">🔀 Перемешать (1)</button><button class="btn btn-reset" onclick="resetGame()">🔄 Заново</button></div>
+  <div class="modal-overlay" id="modal"><div class="modal-card"><div class="modal-title" id="modalTitle">Ходы закончились!</div><div class="modal-sub" id="modalSub">Вы набрали 0 очков.</div><div class="modal-btns"><button class="btn btn-bonus" id="bonusBtn" onclick="claimExtraMoves()">⚡ +5 ходов (Бонус)</button><button class="btn btn-reset" onclick="closeModal(); resetGame()">🔄 Начать заново</button></div></div></div>
 <script>
-  const N = 5;
-  let grid = [], score = 0, prevTarget = 0, target = 160, moves = 15, lvl = 1, shuffles = 1;
-  let bestScore = parseInt(localStorage.getItem('ms_best') || '0', 10);
+  const N = 5, COLORS = ['#f43f5e', '#0284c7', '#f59e0b', '#10b981', '#cbd5e1'];
+  let grid = [], score = 0, prevTarget = 0, target = 160, moves = 15, lvl = 1, shuffles = 1, combo = 0, bonusUsed = false;
+  let bestScore = parseInt(localStorage.getItem('ms_best') || '0', 10), soundOn = localStorage.getItem('ms_sound') !== '0';
   let startX = 0, startY = 0, selR = -1, selC = -1, locked = false;
-
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  function playSound(type) {
+  function updateSoundBtn() { document.getElementById('soundBtn').innerText = soundOn ? '🔊' : '🔇'; }
+  updateSoundBtn();
+  function toggleSound() { soundOn = !soundOn; localStorage.setItem('ms_sound', soundOn ? '1' : '0'); updateSoundBtn(); if (soundOn) playSound('move'); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden && audioCtx.state === 'running') audioCtx.suspend(); });
+  function playSound(type, step = 1) {
+    if (!soundOn) return;
     try {
       if (navigator.vibrate) navigator.vibrate(type === 'bomb' ? 60 : (type === 'match' ? 25 : 10));
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime, mult = Math.min(1.6, 1 + (step - 1) * 0.12);
       osc.type = type === 'bomb' ? 'sawtooth' : (type === 'match' ? 'sine' : 'triangle');
-      osc.frequency.setValueAtTime(type === 'bomb' ? 160 : (type === 'match' ? 480 : 240), now);
-      osc.frequency.exponentialRampToValueAtTime(type === 'bomb' ? 45 : (type === 'match' ? 920 : 360), now + 0.2);
-      gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+      osc.frequency.setValueAtTime((type === 'bomb' ? 160 : (type === 'match' ? 480 : 240)) * mult, now);
+      osc.frequency.exponentialRampToValueAtTime((type === 'bomb' ? 45 : (type === 'match' ? 920 : 360)) * mult, now + 0.2);
+      gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
       osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.2);
     } catch (e) {}
   }
-
-  function randOrb() {
-    const isStone = lvl >= 2 && Math.random() < 0.08;
-    return { color: isStone ? -1 : Math.floor(Math.random() * 4), bomb: false, pop: false };
-  }
-
-  function initLevel() {
-    prevTarget = score;
-    target = score + 100 + lvl * 60;
-    moves = 15; shuffles = 1; locked = false;
-    do { grid = Array.from({ length: N }, () => Array.from({ length: N }, randOrb)); } while (findMatches().length > 0);
-    render();
-  }
-
-  function resetGame() { score = 0; prevTarget = 0; lvl = 1; document.getElementById('msg').innerText = 'Свайпай ряды или столбцы пальцем!'; initLevel(); }
-
-  function useShuffle() {
-    if (locked || shuffles <= 0) return;
-    shuffles--; playSound('move');
-    do { grid = Array.from({ length: N }, () => Array.from({ length: N }, randOrb)); } while (findMatches().length > 0);
-    render();
-  }
-
-  function updateScore(pts, r, c) {
-    score += pts;
-    if (score > bestScore) { bestScore = score; localStorage.setItem('ms_best', bestScore); }
-    const b = document.getElementById('board'), fl = document.createElement('div');
-    fl.className = 'float-pts'; fl.innerText = `+${pts}`;
-    fl.style.left = `${c * 64 + 12}px`; fl.style.top = `${r * 64 + 10}px`;
-    b.appendChild(fl); setTimeout(() => fl.remove(), 800);
-  }
-
-  function render() {
-    document.getElementById('best').innerText = bestScore;
-    document.getElementById('lvl').innerText = lvl;
-    document.getElementById('score').innerText = `${score} / ${target}`;
-    document.getElementById('moves').innerText = moves;
-    const pct = Math.min(100, Math.max(0, ((score - prevTarget) / (target - prevTarget)) * 100));
-    document.getElementById('prog').style.width = `${pct}%`;
-
-    const sBtn = document.getElementById('shuffleBtn');
-    sBtn.innerText = `🔀 Перемешать (${shuffles})`; sBtn.disabled = shuffles <= 0 || locked;
-
-    const b = document.getElementById('board'); b.innerHTML = '';
-    for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) {
-        const cell = document.createElement('div'); cell.className = 'cell';
-        const item = grid.at(r).at(c), orb = document.createElement('div');
-        orb.className = 'orb ' + (item.color === -1 ? 'stone' : `c${item.color}`) + (item.bomb ? ' bomb' : '') + (item.pop ? ' pop' : '');
-        if (item.bomb) orb.innerText = '⚡';
-        cell.appendChild(orb);
-
-        const hStart = (x, y) => { if (!locked) { startX = x; startY = y; selR = r; selC = c; } };
-        const hEnd = (x, y) => {
-          if (locked || selR === -1) return;
-          const dx = x - startX, dy = y - startY; selR = -1;
-          if (Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
-          if (Math.abs(dx) > Math.abs(dy)) shiftRow(r, dx > 0 ? 1 : -1); else shiftCol(c, dy > 0 ? 1 : -1);
-        };
-        cell.addEventListener('touchstart', e => hStart(e.touches.item(0).clientX, e.touches.item(0).clientY), { passive: true });
-        cell.addEventListener('touchend', e => hEnd(e.changedTouches.item(0).clientX, e.changedTouches.item(0).clientY), { passive: true });
-        cell.addEventListener('mousedown', e => hStart(e.clientX, e.clientY));
-        cell.addEventListener('mouseup', e => hEnd(e.clientX, e.clientY));
-        b.appendChild(cell);
-      }
+  function randOrb() { const isStone = lvl >= 2 && Math.random() < Math.min(0.16, 0.06 + lvl * 0.015); return { color: isStone ? -1 : Math.floor(Math.random() * 4), bomb: false, pop: false }; }
+  function initLevel() { prevTarget = score; target = score + 140 + lvl * 35; moves = Math.max(12, 16 - Math.floor(lvl / 3)); shuffles = 1; bonusUsed = false; locked = false; do { grid = Array.from({ length: N }, () => Array.from({ length: N }, randOrb)); } while (findMatches().length > 0); render(); }
+  function resetGame() { closeModal(); score = 0; prevTarget = 0; lvl = 1; document.getElementById('msg').innerText = 'Свайпай ряды или столбцы пальцем!'; initLevel(); }
+  function useShuffle() { if (locked || shuffles <= 0) return; shuffles--; playSound('move'); do { grid = Array.from({ length: N }, () => Array.from({ length: N }, randOrb)); } while (findMatches().length > 0); render(); }
+  function spawnSparks(r, c, colorIdx) {
+    const b = document.getElementById('board'), col = colorIdx === -1 ? COLORS[4] : COLORS[colorIdx];
+    for (let i = 0; i < 6; i++) {
+      const sp = document.createElement('div'); sp.className = 'spark'; sp.style.background = col; sp.style.boxShadow = `0 0 8px ${col}`; sp.style.left = `${c * 64 + 26}px`; sp.style.top = `${r * 64 + 26}px`;
+      const angle = (Math.PI * 2 * i) / 6 + Math.random() * 0.5, dist = 28 + Math.random() * 24;
+      sp.style.setProperty('--dx', `${Math.cos(angle) * dist}px`); sp.style.setProperty('--dy', `${Math.sin(angle) * dist}px`); b.appendChild(sp); setTimeout(() => sp.remove(), 550);
     }
   }
-
-  function shiftRow(r, dir) { if (dir === 1) grid.at(r).unshift(grid.at(r).pop()); else grid.at(r).push(grid.at(r).shift()); afterMove(); }
-  function shiftCol(c, dir) {
-    const col = grid.map(row => row.at(c));
-    if (dir === 1) col.unshift(col.pop()); else col.push(col.shift());
-    for (let r = 0; r < N; r++) grid.at(r).splice(c, 1, col.at(r)); afterMove();
+  function updateScore(pts, r, c, comboStep) {
+    score += pts; if (score > bestScore) { bestScore = score; localStorage.setItem('ms_best', bestScore); }
+    const b = document.getElementById('board'), fl = document.createElement('div'); fl.className = 'float-pts'; fl.innerText = comboStep > 1 ? `+${pts} (x${comboStep}!)` : `+${pts}`;
+    fl.style.left = `${Math.min(220, Math.max(8, c * 64))}px`; fl.style.top = `${r * 64 + 8}px`; b.appendChild(fl); setTimeout(() => fl.remove(), 850);
   }
-
+  window.addEventListener('touchend', e => {
+    if (locked || selR === -1 || !e.changedTouches.length) return;
+    const t = e.changedTouches[0], dx = t.clientX - startX, dy = t.clientY - startY, r = selR, c = selC; selR = -1; selC = -1;
+    if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+    if (Math.abs(dx) > Math.abs(dy)) shiftRow(r, dx > 0 ? 1 : -1); else shiftCol(c, dy > 0 ? 1 : -1);
+  }, { passive: true });
+  function render() {
+    document.getElementById('best').innerText = bestScore; document.getElementById('lvl').innerText = lvl; document.getElementById('score').innerText = `${score} / ${target}`; document.getElementById('moves').innerText = moves;
+    document.getElementById('prog').style.width = `${Math.min(100, Math.max(0, ((score - prevTarget) / (target - prevTarget)) * 100))}%`;
+    const sBtn = document.getElementById('shuffleBtn'); sBtn.innerText = `🔀 Перемешать (${shuffles})`; sBtn.disabled = shuffles <= 0 || locked;
+    const b = document.getElementById('board'); b.innerHTML = '';
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const cell = document.createElement('div'); cell.className = 'cell';
+      const item = grid[r][c], orb = document.createElement('div');
+      orb.className = 'orb ' + (item.color === -1 ? 'stone' : `c${item.color}`) + (item.bomb ? ' bomb' : '') + (item.pop ? ' pop' : '');
+      if (item.bomb) orb.innerText = '⚡'; cell.appendChild(orb);
+      cell.addEventListener('touchstart', e => { if (!locked && e.touches.length) { startX = e.touches[0].clientX; startY = e.touches[0].clientY; selR = r; selC = c; } }, { passive: true });
+      b.appendChild(cell);
+    }
+  }
+  function shiftRow(r, dir) { if (dir === 1) grid[r].unshift(grid[r].pop()); else grid[r].push(grid[r].shift()); afterMove(); }
+  function shiftCol(c, dir) { const col = grid.map(row => row[c]); if (dir === 1) col.unshift(col.pop()); else col.push(col.shift()); for (let r = 0; r < N; r++) grid[r][c] = col[r]; afterMove(); }
   function findMatches() {
     const matched = new Set();
-    for (let r = 0; r < N; r++) for (let c = 0; c < N - 2; c++) {
-      const col = grid.at(r).at(c).color;
-      if (col !== -1 && col === grid.at(r).at(c+1).color && col === grid.at(r).at(c+2).color) { matched.add(`${r},${c}`); matched.add(`${r},${c+1}`); matched.add(`${r},${c+2}`); }
-    }
-    for (let c = 0; c < N; c++) for (let r = 0; r < N - 2; r++) {
-      const col = grid.at(r).at(c).color;
-      if (col !== -1 && col === grid.at(r+1).at(c).color && col === grid.at(r+2).at(c).color) { matched.add(`${r},${c}`); matched.add(`${r+1},${c}`); matched.add(`${r+2},${c}`); }
-    }
+    for (let r = 0; r < N; r++) for (let c = 0; c < N - 2; c++) { const col = grid[r][c].color; if (col !== -1 && col === grid[r][c+1].color && col === grid[r][c+2].color) { matched.add(`${r},${c}`); matched.add(`${r},${c+1}`); matched.add(`${r},${c+2}`); } }
+    for (let c = 0; c < N; c++) for (let r = 0; r < N - 2; r++) { const col = grid[r][c].color; if (col !== -1 && col === grid[r+1][c].color && col === grid[r+2][c].color) { matched.add(`${r},${c}`); matched.add(`${r+1},${c}`); matched.add(`${r+2},${c}`); } }
     return Array.from(matched).map(s => s.split(',').map(Number));
   }
-
-  function spawnLightning(r, c) {
-    const b = document.getElementById('board'), bh = document.createElement('div'), bv = document.createElement('div');
-    bh.className = 'beam-h'; bh.style.top = `${r * 64 + 29}px`;
-    bv.className = 'beam-v'; bv.style.left = `${c * 64 + 29}px`;
-    b.appendChild(bh); b.appendChild(bv); setTimeout(() => { bh.remove(); bv.remove(); }, 400);
-  }
-
-  function afterMove() { moves--; locked = true; playSound('move'); render(); setTimeout(resolveBoard, 180); }
-
+  function spawnLightning(r, c) { const b = document.getElementById('board'), bh = document.createElement('div'), bv = document.createElement('div'); bh.className = 'beam-h'; bh.style.top = `${r * 64 + 29}px`; bv.className = 'beam-v'; bv.style.left = `${c * 64 + 29}px`; b.appendChild(bh); b.appendChild(bv); setTimeout(() => { bh.remove(); bv.remove(); }, 400); }
+  function afterMove() { moves--; combo = 0; locked = true; playSound('move'); render(); setTimeout(resolveBoard, 170); }
   function resolveBoard() {
     const matches = findMatches();
     if (matches.length > 0) {
-      let toClear = new Set(matches.map(([r, c]) => `${r},${c}`)), bombTriggered = false;
-      matches.forEach(([r, c]) => {
-        if (grid.at(r).at(c).bomb) { bombTriggered = true; spawnLightning(r, c); for (let i = 0; i < N; i++) { toClear.add(`${r},${i}`); toClear.add(`${i},${c}`); } }
-      });
-      const firstMatch = matches.at(0);
-      playSound(bombTriggered ? 'bomb' : 'match');
-      updateScore(toClear.size * 10, firstMatch.at(0), firstMatch.at(1));
-      toClear.forEach(key => { const [r, c] = key.split(',').map(Number); grid.at(r).at(c).pop = true; });
-      render();
+      combo++; let toClear = new Set(matches.map(([r, c]) => `${r},${c}`)), bombTriggered = false;
+      matches.forEach(([r, c]) => { if (grid[r][c].bomb) { bombTriggered = true; spawnLightning(r, c); for (let i = 0; i < N; i++) { toClear.add(`${r},${i}`); toClear.add(`${i},${c}`); } } });
+      const firstMatch = matches[0]; playSound(bombTriggered ? 'bomb' : 'match', combo); updateScore(toClear.size * 10 * combo, firstMatch[0], firstMatch[1], combo);
+      if (combo > 1) document.getElementById('msg').innerText = `🔥 КОМБО x${combo}! Отличный каскад!`;
+      toClear.forEach(key => { const [r, c] = key.split(',').map(Number); spawnSparks(r, c, grid[r][c].color); grid[r][c].pop = true; }); render();
       const makeBomb = matches.length >= 4;
-      setTimeout(() => {
-        toClear.forEach(key => { const [r, c] = key.split(',').map(Number); grid.at(r).splice(c, 1, randOrb()); });
-        if (makeBomb && firstMatch) {
-          grid.at(firstMatch.at(0)).at(firstMatch.at(1)).bomb = true;
-        }
-        render(); setTimeout(resolveBoard, 220);
-      }, 200);
+      setTimeout(() => { toClear.forEach(key => { const [r, c] = key.split(',').map(Number); grid[r][c] = randOrb(); }); if (makeBomb && firstMatch) grid[firstMatch[0]][firstMatch[1]].bomb = true; render(); setTimeout(resolveBoard, 210); }, 190);
     } else checkState();
   }
-
+  function openModal(title, sub, showBonus) { document.getElementById('modalTitle').innerText = title; document.getElementById('modalSub').innerText = sub; document.getElementById('bonusBtn').style.display = showBonus ? 'block' : 'none'; document.getElementById('modal').style.display = 'flex'; }
+  function closeModal() { document.getElementById('modal').style.display = 'none'; }
+  function claimExtraMoves() {
+    const giveMoves = () => { bonusUsed = true; moves += 5; locked = false; closeModal(); playSound('match', 2); document.getElementById('msg').innerText = '⚡ Добавлено +5 ходов!'; render(); };
+    if (window.ysdk && window.ysdk.adv && window.ysdk.adv.showRewardedVideo) window.ysdk.adv.showRewardedVideo({ callbacks: { onRewarded: giveMoves, onError: giveMoves } }); else giveMoves();
+  }
   function checkState() {
-    if (score >= target) {
-      document.getElementById('msg').innerText = `🎉 Уровень ${lvl} пройден!`; lvl++;
-      setTimeout(() => { document.getElementById('msg').innerText = 'Свайпай ряды или столбцы пальцем!'; initLevel(); }, 1200);
-    } else if (moves <= 0) { document.getElementById('msg').innerText = 'Ходы кончились! Нажми «Заново».'; render(); }
+    if (score >= target) { playSound('match', 4); document.getElementById('msg').innerText = `🎉 Уровень ${lvl} пройден!`; lvl++; setTimeout(() => { document.getElementById('msg').innerText = 'Свайпай ряды или столбцы пальцем!'; initLevel(); }, 1200); }
+    else if (moves <= 0) { openModal('Ходы закончились!', `Ваш счёт: ${score} (Цель: ${target})`, !bonusUsed); render(); }
     else { locked = false; render(); }
   }
   initLevel();
