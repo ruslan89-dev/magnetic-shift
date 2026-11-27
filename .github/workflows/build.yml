@@ -18,10 +18,24 @@ jobs:
           cordova create build_temp com.indie.magneticshift "MagneticShift"
           cp -r www/* build_temp/www/
           cp config.xml icon.png release.keystore build_temp/
+          cat << 'JSON' > build_temp/build.json
+          {
+            "android": {
+              "release": {
+                "keystore": "release.keystore",
+                "storePassword": "123456",
+                "alias": "magnetic",
+                "password": "123456",
+                "keystoreType": "",
+                "packageType": "apk"
+              }
+            }
+          }
+          JSON
           cd build_temp
           cordova platform add android
-          cordova build android --release -- --keystore=release.keystore --storePassword=123456 --alias=magnetic --password=123456 --packageType=apk
-          find . -name "*.apk" -exec cp {} ../MagneticShift-Release.apk \;
+          cordova build android --release --buildConfig=build.json
+          find platforms/android -name "*.apk" -exec cp {} ../MagneticShift-Release.apk \;
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
