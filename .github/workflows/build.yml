@@ -20,9 +20,10 @@ jobs:
           cp config.xml icon.png release.keystore build_temp/
           cd build_temp
           cordova platform add android
-          cordova build android --release --packageType=apk -- --keystore=release.keystore --storePassword=123456 --alias=magnetic --password=123456
+          cordova build android --release -- --keystore=release.keystore --storePassword=123456 --alias=magnetic --password=123456 --packageType=apk
+          find . -name "*.apk" -exec cp {} ../MagneticShift-Release.apk \;
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: MagneticShift-Release-APK
-          path: "**/*.apk"
+          path: MagneticShift-Release.apk
