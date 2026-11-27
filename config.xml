@@ -5,7 +5,7 @@
     <content src="index.html" />
     <preference name="Orientation" value="portrait" />
     <preference name="Fullscreen" value="true" />
-    <preference name="BackgroundColor" value="0xff090d16" />
+    <preference name="BackgroundColor" value="#090d16" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
 </widget>
