@@ -17,8 +17,7 @@ jobs:
           npm install -g cordova
           cordova create build_temp com.indie.magneticshift "MagneticShift"
           cp -r www/* build_temp/www/
-          cp config.xml icon.png release.keystore build_temp/
-          printf '{"android":{"release":{"keystore":"release.keystore","storePassword":"123456","alias":"magnetic","password":"123456","keystoreType":"","packageType":"apk"}}}' > build_temp/build.json
+          cp config.xml icon.png release.keystore build.json build_temp/
           cd build_temp
           cordova platform add android
           cordova build android --release --buildConfig=build.json

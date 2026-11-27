@@ -1,0 +1,12 @@
+{
+  "android": {
+    "release": {
+      "keystore": "release.keystore",
+      "storePassword": "123456",
+      "alias": "magnetic",
+      "password": "123456",
+      "keystoreType": "",
+      "packageType": "apk"
+    }
+  }
+}
