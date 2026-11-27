@@ -12,18 +12,17 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build APK with Cordova
+      - name: Build Signed APK
         run: |
           npm install -g cordova
           cordova create build_temp com.indie.magneticshift "MagneticShift"
           cp -r www/* build_temp/www/
-          cp config.xml icon.png build_temp/
+          cp config.xml icon.png release.keystore build_temp/
           cd build_temp
           cordova platform add android
-          cordova build android
-          find . -name "*.apk"
+          cordova build android --release -- --keystore=release.keystore --storePassword=123456 --alias=magnetic --password=123456
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MagneticShift-APK
+          name: MagneticShift-Release-APK
           path: "**/*.apk"
