@@ -9,4 +9,5 @@
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
     <icon src="icon.png" />
+    <icon src="icon.png" />
 </widget>
