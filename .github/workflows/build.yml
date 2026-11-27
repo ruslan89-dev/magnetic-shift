@@ -17,7 +17,7 @@ jobs:
           npm install -g cordova
           cordova create build_temp com.indie.magneticshift "MagneticShift"
           cp -r www/* build_temp/www/
-          cp config.xml build_temp/
+          cp config.xml icon.png build_temp/
           cd build_temp
           cordova platform add android
           cordova build android

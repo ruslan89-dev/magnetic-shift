@@ -8,4 +8,5 @@
     <preference name="BackgroundColor" value="#090d16" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
+    <icon src="icon.png" />
 </widget>
