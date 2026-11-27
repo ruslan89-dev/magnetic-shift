@@ -118,7 +118,7 @@
   function resetGame() { closeModal(); score = 0; prevTarget = 0; lvl = 1; document.getElementById('msg').innerText = 'Свайпай ряды или столбцы пальцем!'; initLevel(); }
   function useShuffle() { if (locked || shuffles <= 0) return; shuffles--; playSound('move'); do { grid = Array.from({ length: N }, () => Array.from({ length: N }, randOrb)); } while (findMatches().length > 0); render(); }
   function spawnSparks(r, c, colorIdx) {
-    const b = document.getElementById('board'), col = colorIdx === -1 ? COLORS[4] : COLORS[colorIdx];
+    const b = document.getElementById('board'), col = colorIdx === -1 ? COLORS : COLORS[colorIdx];
     for (let i = 0; i < 6; i++) {
       const sp = document.createElement('div'); sp.className = 'spark'; sp.style.background = col; sp.style.left = `${c * 64 + 26}px`; sp.style.top = `${r * 64 + 26}px`;
       const angle = (Math.PI * 2 * i) / 6, dist = 32;
@@ -132,7 +132,7 @@
   }
   window.addEventListener('touchend', e => {
     if (locked || selR === -1 || !e.changedTouches.length) return;
-    const t = e.changedTouches[0], dx = t.clientX - startX, dy = t.clientY - startY, r = selR, c = selC; selR = -1; selC = -1;
+    const t = e.changedTouches, dx = t.clientX - startX, dy = t.clientY - startY, r = selR, c = selC; selR = -1; selC = -1;
     if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
     if (!tutDone) { tutDone = true; localStorage.setItem('ms_tut', '1'); document.getElementById('tutHand').style.display = 'none'; }
     if (Math.abs(dx) > Math.abs(dy)) shiftRow(r, dx > 0 ? 1 : -1); else shiftCol(c, dy > 0 ? 1 : -1);
@@ -147,7 +147,7 @@
       const item = grid[r][c], orb = document.createElement('div');
       orb.className = 'orb ' + (item.color === -1 ? 'stone' : `c${item.color}`) + (item.bomb ? ' bomb' : '') + (item.pop ? ' pop' : '');
       if (item.bomb) orb.innerText = '⚡'; cell.appendChild(orb);
-      cell.addEventListener('touchstart', e => { if (!locked && e.touches.length) { startX = e.touches[0].clientX; startY = e.touches[0].clientY; selR = r; selC = c; } }, { passive: true });
+      cell.addEventListener('touchstart', e => { if (!locked && e.touches.length) { startX = e.touches.clientX; startY = e.touches.clientY; selR = r; selC = c; } }, { passive: true });
       b.appendChild(cell);
     }
   }
@@ -166,11 +166,11 @@
     if (matches.length > 0) {
       combo++; let toClear = new Set(matches.map(([r, c]) => `${r},${c}`)), bombTriggered = false;
       matches.forEach(([r, c]) => { if (grid[r][c].bomb) { bombTriggered = true; spawnLightning(r, c); for (let i = 0; i < N; i++) { toClear.add(`${r},${i}`); toClear.add(`${i},${c}`); } } });
-      const firstMatch = matches[0]; playSound(bombTriggered ? 'bomb' : 'match', combo); updateScore(toClear.size * 10 * combo, firstMatch[0], firstMatch[1], combo);
+      const firstMatch = matches; playSound(bombTriggered ? 'bomb' : 'match', combo); updateScore(toClear.size * 10 * combo, firstMatch, firstMatch, combo);
       if (combo > 1) document.getElementById('msg').innerText = `🔥 КОМБО x${combo}! Отличный каскад!`;
       toClear.forEach(key => { const [r, c] = key.split(',').map(Number); spawnSparks(r, c, grid[r][c].color); grid[r][c].pop = true; }); render();
       const makeBomb = matches.length >= 4;
-      setTimeout(() => { toClear.forEach(key => { const [r, c] = key.split(',').map(Number); grid[r][c] = randOrb(); }); if (makeBomb && firstMatch) grid[firstMatch[0]][firstMatch[1]].bomb = true; render(); setTimeout(resolveBoard, 210); }, 190);
+      setTimeout(() => { toClear.forEach(key => { const [r, c] = key.split(',').map(Number); grid[r][c] = randOrb(); }); if (makeBomb && firstMatch) grid[firstMatch][firstMatch].bomb = true; render(); setTimeout(resolveBoard, 210); }, 190);
     } else checkState();
   }
   function openModal(starsStr, title, sub, showBonus, isWin) { levelWon = isWin; document.getElementById('modalStars').innerText = starsStr; document.getElementById('modalTitle').innerText = title; document.getElementById('modalSub').innerText = sub; document.getElementById('bonusBtn').style.display = showBonus ? 'block' : 'none'; document.getElementById('nextBtn').innerText = isWin ? `🚀 Уровень ${lvl + 1}` : '🔄 Начать заново'; document.getElementById('modal').style.display = 'flex'; }
