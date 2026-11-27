@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -21,8 +21,9 @@ jobs:
           cd build_temp
           cordova platform add android
           cordova build android
+          find . -name "*.apk"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: MagneticShift-APK
-          path: build_temp/platforms/android/app/build/outputs/apk/**/*.apk
+          path: "**/*.apk"
