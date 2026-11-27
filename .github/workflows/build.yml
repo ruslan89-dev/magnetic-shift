@@ -20,8 +20,9 @@ jobs:
           cp config.xml icon.png build_temp/
           cd build_temp
           cordova platform add android
-          cordova build android --release -- --packageType=apk
-          RAW_APK=$(find platforms/android -name "*.apk" | head -n 1)
+          cordova build android --release --packageType=apk
+          RAW_APK=$(find platforms/android/app/build/outputs -name "*.apk" | head -n 1)
+          echo "Found APK: $RAW_APK"
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
           $APKSIGNER sign --ks ../release.keystore --ks-pass pass:123456 --key-pass pass:123456 --ks-key-alias magnetic --out ../MagneticShift-Release.apk "$RAW_APK"
       - name: Upload APK
