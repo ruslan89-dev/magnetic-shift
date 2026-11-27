@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget id="com.indie.magneticshift" version="1.0.0" xmlns="http://w3.org">
+<widget id="com.indie.magneticshift" version="1.0.0" xmlns="http://w3.org" xmlns:cdv="http://apache.org">
     <name>Магнитный сдвиг</name>
     <description>Увлекательная логическая головоломка со сдвигом рядов</description>
     <content src="index.html" />
