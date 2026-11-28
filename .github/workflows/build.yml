@@ -17,7 +17,7 @@ jobs:
           npm install -g cordova
           cordova platform add android
           cordova prepare android
-          ./platforms/android/gradlew -p platforms/android assembleRelease
+          gradle -p platforms/android assembleRelease
           RAW_APK=$(find platforms/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
           echo "Found APK: $RAW_APK"
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
