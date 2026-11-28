@@ -15,16 +15,13 @@ jobs:
       - name: Build and Sign APK
         run: |
           npm install -g cordova
-          cordova create build_temp com.indie.magneticshift "MagneticShift"
-          cp -r www/* build_temp/www/
-          cp config.xml icon.png build_temp/
-          cd build_temp
           cordova platform add android
-          cordova build android --release --packageType=apk
-          RAW_APK=$(find platforms/android/app/build/outputs -name "*.apk" | head -n 1)
+          cordova prepare android
+          ./platforms/android/gradlew -p platforms/android assembleRelease
+          RAW_APK=$(find platforms/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
           echo "Found APK: $RAW_APK"
           APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
-          $APKSIGNER sign --ks ../release.keystore --ks-pass pass:123456 --key-pass pass:123456 --ks-key-alias magnetic --out ../MagneticShift-Release.apk "$RAW_APK"
+          $APKSIGNER sign --ks release.keystore --ks-pass pass:123456 --key-pass pass:123456 --ks-key-alias magnetic --out MagneticShift-Release.apk "$RAW_APK"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
